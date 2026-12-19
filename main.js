@@ -139,6 +139,67 @@
   const mHash = location.hash.match(/^#b([1-6])$/);
   if (mHash) moDuAn(+mHash[1]);
 
+  // ---------- Xem PDF ngay trong trang (Wix chặn mở và tải PDF từ khung nhúng) ----------
+  const doc = document.getElementById("doc");
+  const docThan = doc.querySelector(".doc-than");
+  const XEM = JSON.parse(doc.dataset.xem);
+  const MUC = [100, 150, 200, 280];
+  let muc0 = 0, docVe = null;
+  const phong = (k) => {
+    const cu = docThan.scrollHeight || 1, tam = (docThan.scrollTop + docThan.clientHeight / 2) / cu;
+    muc0 = Math.max(0, Math.min(MUC.length - 1, k));
+    docThan.style.setProperty("--rong", MUC[muc0] + "%");
+    docThan.scrollTop = tam * docThan.scrollHeight - docThan.clientHeight / 2;
+    docThan.scrollLeft = (docThan.scrollWidth - docThan.clientWidth) / 2;
+    doc.querySelector(".doc-nho").disabled = muc0 === 0;
+    doc.querySelector(".doc-to").disabled = muc0 === MUC.length - 1;
+  };
+  const moPdf = (khoa) => {
+    const m = XEM.ds[khoa];
+    if (!m) return;
+    doc.querySelector(".pop-ten").textContent = m[2];
+    docThan.textContent = "";
+    for (let t = m[0]; t <= m[1]; t++) {
+      const im = new Image(1400, 1980);
+      im.loading = t - m[0] < 2 ? "eager" : "lazy";
+      im.alt = `${m[2]}, trang ${t - m[0] + 1}/${m[1] - m[0] + 1}`;
+      im.src = `trang/${XEM.ma}-${String(t).padStart(2, "0")}.webp`;
+      docThan.appendChild(im);
+    }
+    const tai = doc.querySelector(".doc-tai");
+    tai.href = `pdf/${khoa}.pdf`;
+    tai.hidden = window.self !== window.top; // trong khung nhúng không tải được nên ẩn
+    doc.hidden = false;
+    document.body.style.overflow = "hidden";
+    phong(0);
+    docThan.scrollTop = 0;
+    docThan.focus();
+  };
+  const dongPdf = () => {
+    doc.hidden = true;
+    docThan.textContent = "";
+    if (pop.hidden) document.body.style.overflow = "";
+    docVe && docVe.focus();
+  };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="pdf/"]');
+    if (!a || a.classList.contains("doc-tai")) return;
+    e.preventDefault();
+    docVe = a;
+    moPdf(a.getAttribute("href").slice(4, -4));
+  });
+  doc.querySelector(".pop-dong").onclick = dongPdf;
+  doc.querySelector(".doc-nho").onclick = () => phong(muc0 - 1);
+  doc.querySelector(".doc-to").onclick = () => phong(muc0 + 1);
+  doc.addEventListener("click", (e) => { if (e.target === doc) dongPdf(); });
+  document.addEventListener("keydown", (e) => {
+    if (doc.hidden) return;
+    if (e.key === "Escape") dongPdf();
+    if (["Escape", "ArrowLeft", "ArrowRight"].includes(e.key)) e.stopImmediatePropagation(); // không lan xuống popup dự án
+  }, true);
+  const mPdf = location.hash.match(/^#pdf-([a-z0-9-]+)$/);
+  if (mPdf) moPdf(mPdf[1]);
+
   // ---------- Phóng to ảnh ----------
   const hop = document.getElementById("hop");
   const lon = hop.querySelector("img");

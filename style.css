@@ -447,3 +447,13 @@ footer p{margin:6px 0 0;font-size:15px}
 .the .im::after{z-index:2}
 @media (hover:none),(prefers-reduced-motion:reduce){.sang::before,.sang::after{display:none}}
 @media (prefers-reduced-motion:reduce){.kn,.qt,.the,.so-lieu div,.tt3>div,.buoc li,.nguon>div,.nt>div,.dc,.tk3>div,.rut-ra li{transition:none}}
+
+/* ---------- xem PDF trong trang ---------- */
+.doc{z-index:55}
+.doc .pop-khung{height:100%}
+.doc-than{flex:1;min-height:0;overflow:auto;padding:16px;background:#DCE4EB;overscroll-behavior:contain;outline:0}
+.doc-than img{display:block;width:var(--rong,100%);max-width:none;height:auto;margin:0 auto 14px;background:#fff;box-shadow:0 2px 10px rgba(30,40,52,.18)}
+.pop-dau button:disabled{opacity:.35;cursor:default}
+.doc-tai{align-self:center;padding:10px 16px;border-radius:999px;border:1px solid var(--vien);color:var(--chu);font-weight:700;font-size:14.5px;text-decoration:none}
+.doc-tai[hidden]{display:none}
+@media (max-width:640px){.doc-than{padding:8px}}
